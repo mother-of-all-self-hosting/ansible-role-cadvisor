@@ -240,3 +240,14 @@ cadvisor_environment_variables_additional_variables: ""
 # This role doesn't make use of this variable, but you can hook this into other roles.
 cadvisor_dashboard_urls:
   - https://grafana.com/api/dashboards/193/revisions/1/download
+
+# browserless_restart_necessary controls whether the cAdvisor systemd
+# service will be restarted (when true) or merely started (when false) by the
+# systemd service manager role (when conditional restart is enabled).
+#
+# This value is automatically computed during installation based on whether
+# any configuration files, the systemd service file, or the container image changed,
+# or whether the running container was created from an older configuration or image.
+# The default of `false` means "no restart needed" — appropriate when the role's
+# installation tasks haven't run (e.g., due to --tags skipping them).
+cadvisor_restart_necessary: false

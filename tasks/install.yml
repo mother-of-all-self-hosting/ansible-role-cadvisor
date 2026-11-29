@@ -25,6 +25,7 @@
   with_items:
     - env
     - labels
+  register: cadvisor_support_files_result
 
 - name: Ensure cAdvisor container image is pulled via community.docker.docker_image_pull
   when: devture_systemd_docker_base_container_image_pull_method == 'ansible-module'
@@ -75,3 +76,16 @@
     src: "{{ role_path }}/templates/systemd/cadvisor.service.j2"
     dest: "{{ devture_systemd_docker_base_systemd_path }}/{{ cadvisor_identifier }}.service"
     mode: "0644"
+  register: cadvisor_systemd_service_result
+
+- name: Determine whether Apprise API needs a restart
+  ansible.builtin.set_fact:
+    cadvisor_restart_necessary: >-
+      {{
+        cadvisor_support_files_result.changed | default(false)
+        or cadvisor_container_image_pull_result_ansible_module.changed | default(false)
+        or cadvisor_container_image_pull_result_command.changed | default(false)
+        or cadvisor_network_creation_result_ansible_module.changed | default(false)
+        or cadvisor_network_creation_result_command.changed | default(false)
+        or cadvisor_systemd_service_result.changed | default(false)
+      }}
