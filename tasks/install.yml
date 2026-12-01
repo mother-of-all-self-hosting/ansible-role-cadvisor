@@ -78,7 +78,10 @@
     mode: "0644"
   register: cadvisor_systemd_service_result
 
-- name: Determine whether Apprise API needs a restart
+- name: Determine whether cAdvisor container is stale
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/util/determine_container_staleness.yml"
+
+- name: Determine whether cAdvisor needs a restart
   ansible.builtin.set_fact:
     cadvisor_restart_necessary: >-
       {{
@@ -88,4 +91,5 @@
         or cadvisor_network_creation_result_ansible_module.changed | default(false)
         or cadvisor_network_creation_result_command.changed | default(false)
         or cadvisor_systemd_service_result.changed | default(false)
+        or cadvisor_container_stale | bool
       }}
